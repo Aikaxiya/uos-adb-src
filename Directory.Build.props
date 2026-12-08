@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    本项目目标框架是 net48（.NET Framework），Rider 会选择 Visual Studio / Build Tools 自带的
+    MSBuild 来加载它；而 net8.0 之类的项目 Rider 会用 dotnet SDK 自带的 MSBuild。
+    本机 BuildTools 安装（D:\ProgramData\Microsoft\BuildTools）缺少
+    Microsoft.DotNet.MSBuildSdkResolver，导致 SDK 内部的 workload 自动导入
+    （Microsoft.NET.SDK.WorkloadAutoImportPropsLocator）无法解析，项目加载时报
+    “找不到指定的 SDK”。
+
+    本项目不使用任何 workload（Android / iOS / MAUI 等），关闭 workload 解析即可，
+    对 net48 + WPF 的编译、调试没有任何影响，也不需要修改系统或 IDE 设置。
+  -->
+  <PropertyGroup>
+    <MSBuildEnableWorkloadResolver>false</MSBuildEnableWorkloadResolver>
+  </PropertyGroup>
+
+</Project>
