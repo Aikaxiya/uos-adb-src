@@ -16,6 +16,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -1694,6 +1695,7 @@ namespace UosAdb
                 sb.AppendLine("adb：" + (_adbPath ?? "未找到"));
                 sb.AppendLine("配置：" + ConfigStore.Path_);
                 sb.AppendLine("说明：远程命令统一走 adb exec-out，适配 UOS 等无 pm/am 直连环境的设备。");
+                sb.AppendLine("源码：https://github.com/Aikaxiya/uos-adb-src");
                 AboutInfo.Text = sb.ToString().TrimEnd();
             }
             catch (Exception ex)
@@ -1772,6 +1774,25 @@ namespace UosAdb
             {
                 Append("[错误] 复制失败：" + ex.Message);
             }
+        }
+
+        private void SourceLink_RequestNavigate(object sender,
+            RequestNavigateEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri)
+                {
+                    UseShellExecute = true
+                });
+                SetStatus("已打开源码页面");
+            }
+            catch (Exception ex)
+            {
+                Append("[错误] 打开链接失败：" + ex.Message);
+            }
+
+            e.Handled = true;
         }
 
         // ---------------- 输出工具 ----------------

@@ -564,6 +564,16 @@
                                            LineHeight="21" Foreground="#334155" TextWrapping="Wrap"
                                            Text="正在读取…" />
                             </Border>
+
+                            <TextBlock Margin="2,14,0,0" FontSize="12.5"
+                                       Foreground="{StaticResource BodyBrush}">
+                                <Run Text="源码：" />
+                                <Hyperlink NavigateUri="https://github.com/Aikaxiya/uos-adb-src"
+                                           Foreground="{StaticResource PrimaryBrush}"
+                                           RequestNavigate="SourceLink_RequestNavigate">
+                                    github.com/Aikaxiya/uos-adb-src
+                                </Hyperlink>
+                            </TextBlock>
                         </StackPanel>
 
                     </Grid>
