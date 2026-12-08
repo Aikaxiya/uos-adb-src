@@ -145,3 +145,11 @@ dotnet build -c Release
 
 产物位于 `bin/Release/net48/uos-adb-tool.exe`。界面字体使用系统中文字体栈（Microsoft YaHei UI → Segoe UI →
 SimSun），无需额外安装字体。
+
+---
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。
+
+项目本身不分发 `adb.exe`，需用户自行配置 Android platform-tools；`adb` 由 Android 开源项目提供，遵循 Apache License 2.0。

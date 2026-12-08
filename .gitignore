@@ -1,8 +1,16 @@
-﻿### Example user template template
-### Example user template
-
-# IntelliJ project files
+﻿### IntelliJ / Rider
 .idea
 *.iml
 out
 gen
+
+### .NET 构建产物
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+### 系统文件
+Thumbs.db
+Desktop.ini
