@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("uos-adb-tool")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.2.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.2.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.2.0+60f58c952911bfe20f587784526dbbd4707a816e")]
 [assembly: System.Reflection.AssemblyProductAttribute("UOS ADB 工具")]
 [assembly: System.Reflection.AssemblyTitleAttribute("uos-adb-tool")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.2.0.0")]

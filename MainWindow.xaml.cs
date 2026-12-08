@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -19,19 +23,6 @@ namespace UosAdb
 {
     public partial class MainWindow : Window
     {
-        private readonly ObservableCollection<DeviceEntry> _devices = new ObservableCollection<DeviceEntry>();
-        private readonly ObservableCollection<BatchItem> _batchItems = new ObservableCollection<BatchItem>();
-        private readonly Dictionary<string, string> _modelCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        private string _adbPath;
-        private AppConfig _config;
-        private bool _ready;
-        private bool _syncing;
-        private bool _busy;
-        private bool _batchRunning;
-        private string _activeSerial;
-        private DispatcherTimer _pollTimer;
-
         private static readonly Brush GreenBrush = Freeze(0x00, 0xB4, 0x2A);
         private static readonly Brush RedBrush = Freeze(0xF5, 0x3F, 0x3F);
         private static readonly Brush BlueBrush = Freeze(0x16, 0x77, 0xFF);
@@ -43,12 +34,24 @@ namespace UosAdb
         private static readonly Brush NormalFill = Freeze(0xFF, 0xFF, 0xFF);
         private static readonly Brush HoverFill = Freeze(0xF7, 0xFA, 0xFF);
 
-        private static Brush Freeze(byte r, byte g, byte b)
-        {
-            var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-            brush.Freeze();
-            return brush;
-        }
+        // ---------------- 导航 ----------------
+
+        private static readonly string[] PageNames = { "设备连接", "应用管理", "批量操作", "文件传输", "调试工具", "设置", "关于" };
+        private readonly ObservableCollection<BatchItem> _batchItems = new ObservableCollection<BatchItem>();
+        private readonly ObservableCollection<DeviceEntry> _devices = new ObservableCollection<DeviceEntry>();
+
+        private readonly Dictionary<string, string> _modelCache =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        private string _activeSerial;
+
+        private string _adbPath;
+        private bool _batchRunning;
+        private bool _busy;
+        private AppConfig _config;
+        private DispatcherTimer _pollTimer;
+        private bool _ready;
+        private bool _syncing;
 
         public MainWindow()
         {
@@ -95,6 +98,7 @@ namespace UosAdb
                     NavList.SelectedIndex = 5;
                     return;
                 }
+
                 Append("adb: " + _adbPath);
                 await RefreshDevicesAsync(true);
                 if (ChkAutoRefresh.IsChecked == true) _pollTimer.Start();
@@ -105,6 +109,13 @@ namespace UosAdb
                 if (_pollTimer != null) _pollTimer.Stop();
                 SaveConfig();
             };
+        }
+
+        private static Brush Freeze(byte r, byte g, byte b)
+        {
+            var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+            brush.Freeze();
+            return brush;
         }
 
         private void SaveConfig()
@@ -129,10 +140,6 @@ namespace UosAdb
                 // 配置写入失败不影响主流程
             }
         }
-
-        // ---------------- 导航 ----------------
-
-        private static readonly string[] PageNames = { "设备连接", "应用管理", "批量操作", "文件传输", "调试工具", "设置", "关于" };
 
         private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -258,7 +265,8 @@ namespace UosAdb
                 BtnReboot, BtnShutdown, BtnLogcat
             };
             foreach (var b in buttons)
-                if (b != null) b.IsEnabled = on;
+                if (b != null)
+                    b.IsEnabled = on;
         }
 
         private void SelectDevice(string serial)
@@ -276,6 +284,7 @@ namespace UosAdb
             {
                 _syncing = false;
             }
+
             UpdatePill();
             UpdateActions();
         }
@@ -362,6 +371,7 @@ namespace UosAdb
                         break;
                     }
                 }
+
                 if (model.Length == 0)
                 {
                     string cached;
@@ -370,6 +380,7 @@ namespace UosAdb
 
                 list.Add(new DeviceEntry { Serial = serial, State = "device", Model = model });
             }
+
             return list;
         }
 
@@ -414,7 +425,9 @@ namespace UosAdb
             if (log)
             {
                 if (_devices.Count == 0) Append("发现 0 台设备");
-                else Append("发现 " + _devices.Count + " 台设备：" + string.Join("、", _devices.Select(x => x.Serial).ToArray()));
+                else
+                    Append("发现 " + _devices.Count + " 台设备：" +
+                           string.Join("、", _devices.Select(x => x.Serial).ToArray()));
             }
 
             string all = r.StdOut ?? "";
@@ -459,6 +472,7 @@ namespace UosAdb
                     // 型号只是展示用，失败则保留 devices -l 的名称
                 }
             }
+
             UpdatePill();
         }
 
@@ -497,7 +511,11 @@ namespace UosAdb
             await Guard(async () =>
             {
                 string addr = AddressBox.Text.Trim();
-                if (addr.Length == 0) { Append("[提示] 请填写设备地址。"); return; }
+                if (addr.Length == 0)
+                {
+                    Append("[提示] 请填写设备地址。");
+                    return;
+                }
 
                 SetStatus("连接中");
                 Append("$ adb connect " + addr);
@@ -526,7 +544,11 @@ namespace UosAdb
             {
                 string addr = AddressBox.Text.Trim();
                 if (addr.Length == 0) addr = _activeSerial;
-                if (string.IsNullOrEmpty(addr)) { Append("[提示] 请填写设备地址或先选择设备。"); return; }
+                if (string.IsNullOrEmpty(addr))
+                {
+                    Append("[提示] 请填写设备地址或先选择设备。");
+                    return;
+                }
 
                 if (addr.IndexOf(':') < 0)
                 {
@@ -565,10 +587,15 @@ namespace UosAdb
                 item.Click += (s2, e2) => { AddressBox.Text = addr; };
                 menu.Items.Add(item);
             }
+
             var sep = new Separator();
             menu.Items.Add(sep);
             var clear = new MenuItem { Header = "清空历史" };
-            clear.Click += (s2, e2) => { _config.RecentAddresses.Clear(); Append("已清空历史地址。"); };
+            clear.Click += (s2, e2) =>
+            {
+                _config.RecentAddresses.Clear();
+                Append("已清空历史地址。");
+            };
             menu.Items.Add(clear);
 
             menu.PlacementTarget = (UIElement)sender;
@@ -613,8 +640,11 @@ namespace UosAdb
                 sb.AppendLine("型号：" + (model.Length == 0 ? "未知" : model));
                 sb.AppendLine("品牌：" + (brand.Length == 0 ? "未知" : brand));
                 sb.AppendLine("设备代号：" + (dev.Length == 0 ? "未知" : dev));
-                sb.AppendLine("系统版本：Android " + (ver.Length == 0 ? "?" : ver) + " (SDK " + (sdk.Length == 0 ? "?" : sdk) + ")");
-                sb.AppendLine("分辨率：" + (sizeMatch.Success ? sizeMatch.Groups[1].Value + " x " + sizeMatch.Groups[2].Value : "读取失败"));
+                sb.AppendLine("系统版本：Android " + (ver.Length == 0 ? "?" : ver) + " (SDK " +
+                              (sdk.Length == 0 ? "?" : sdk) + ")");
+                sb.AppendLine("分辨率：" + (sizeMatch.Success
+                    ? sizeMatch.Groups[1].Value + " x " + sizeMatch.Groups[2].Value
+                    : "读取失败"));
                 Append(sb.ToString());
                 SetStatus("设备信息已读取");
             });
@@ -658,6 +688,7 @@ namespace UosAdb
                 {
                     Append("设备已进入 TCP 模式。请查看设备 IP，按 IP:5555 连接。");
                 }
+
                 SetStatus("无线调试已开启");
                 await RefreshDevicesAsync(false);
             });
@@ -679,8 +710,17 @@ namespace UosAdb
                 if (!RequireSerial(out serial)) return;
 
                 string apk = ApkPathBox.Text.Trim().Trim('"');
-                if (apk.Length == 0) { Append("[提示] 请选择 APK 文件。"); return; }
-                if (!File.Exists(apk)) { Append("[错误] 文件不存在：" + apk); return; }
+                if (apk.Length == 0)
+                {
+                    Append("[提示] 请选择 APK 文件。");
+                    return;
+                }
+
+                if (!File.Exists(apk))
+                {
+                    Append("[错误] 文件不存在：" + apk);
+                    return;
+                }
 
                 var args = new List<string> { "-s", serial, "install", "-r" };
                 if (ChkDowngrade.IsChecked == true) args.Add("-d");
@@ -705,7 +745,11 @@ namespace UosAdb
                 if (!RequireSerial(out serial)) return;
 
                 string pkg = PackageBox.Text.Trim();
-                if (pkg.Length == 0) { Append("[提示] 请填写包名。"); return; }
+                if (pkg.Length == 0)
+                {
+                    Append("[提示] 请填写包名。");
+                    return;
+                }
 
                 var args = new List<string> { "-s", serial, "exec-out", "pm", "uninstall" };
                 if (ChkKeepData.IsChecked == true) args.Add("-k");
@@ -756,7 +800,11 @@ namespace UosAdb
                 if (!RequireSerial(out serial)) return;
 
                 string pkg = PackageBox.Text.Trim();
-                if (pkg.Length == 0) { Append("[提示] 请填写包名。"); return; }
+                if (pkg.Length == 0)
+                {
+                    Append("[提示] 请填写包名。");
+                    return;
+                }
 
                 SetStatus("解析入口");
                 var resolve = await Adb.RunTextAsync(_adbPath,
@@ -767,7 +815,8 @@ namespace UosAdb
                     .Select(l => l.Trim())
                     .LastOrDefault(l => l.Contains("/"));
 
-                if (component == null || component.IndexOf("No activity found", StringComparison.OrdinalIgnoreCase) >= 0)
+                if (component == null ||
+                    component.IndexOf("No activity found", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     Append("[错误] 未找到 " + pkg + " 的启动入口，请确认包名正确。");
                     SetStatus("启动失败");
@@ -792,7 +841,11 @@ namespace UosAdb
                 if (!RequireSerial(out serial)) return;
 
                 string pkg = PackageBox.Text.Trim();
-                if (pkg.Length == 0) { Append("[提示] 请填写包名。"); return; }
+                if (pkg.Length == 0)
+                {
+                    Append("[提示] 请填写包名。");
+                    return;
+                }
 
                 SetStatus("退出中");
                 Append("$ adb exec-out am force-stop " + pkg);
@@ -811,7 +864,11 @@ namespace UosAdb
                 if (!RequireSerial(out serial)) return;
 
                 string pkg = PackageBox.Text.Trim();
-                if (pkg.Length == 0) { Append("[提示] 请填写包名。"); return; }
+                if (pkg.Length == 0)
+                {
+                    Append("[提示] 请填写包名。");
+                    return;
+                }
 
                 if (MessageBox.Show("清除 " + pkg + " 的全部数据？此操作不可恢复。", "确认清除",
                         MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
@@ -832,13 +889,20 @@ namespace UosAdb
                 if (!RequireSerial(out serial)) return;
 
                 string pkg = PackageBox.Text.Trim();
-                if (pkg.Length == 0) { Append("[提示] 请填写包名。"); return; }
+                if (pkg.Length == 0)
+                {
+                    Append("[提示] 请填写包名。");
+                    return;
+                }
 
                 SetStatus("读取应用详情");
                 var r = await Adb.RunTextAsync(_adbPath,
                     new[] { "-s", serial, "exec-out", "dumpsys", "package", pkg });
 
-                var keep = new[] { "versionName", "versionCode", "firstInstallTime", "lastUpdateTime", "codePath", "dataDir", "userId=" };
+                var keep = new[]
+                {
+                    "versionName", "versionCode", "firstInstallTime", "lastUpdateTime", "codePath", "dataDir", "userId="
+                };
                 var lines = r.All.Split('\n')
                     .Select(l => l.TrimEnd())
                     .Where(l => keep.Any(k => l.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0))
@@ -860,7 +924,11 @@ namespace UosAdb
                 if (!RequireSerial(out serial)) return;
 
                 string pkg = PackageBox.Text.Trim();
-                if (pkg.Length == 0) { Append("[提示] 请填写包名。"); return; }
+                if (pkg.Length == 0)
+                {
+                    Append("[提示] 请填写包名。");
+                    return;
+                }
 
                 SetStatus("定位 APK");
                 var r = await Adb.RunTextAsync(_adbPath, new[] { "-s", serial, "exec-out", "pm", "path", pkg });
@@ -910,8 +978,18 @@ namespace UosAdb
 
                 string local = FilePushBox.Text.Trim().Trim('"');
                 string dir = RemoteDirBox.Text.Trim();
-                if (local.Length == 0) { Append("[提示] 请选择本地文件。"); return; }
-                if (!File.Exists(local)) { Append("[错误] 文件不存在：" + local); return; }
+                if (local.Length == 0)
+                {
+                    Append("[提示] 请选择本地文件。");
+                    return;
+                }
+
+                if (!File.Exists(local))
+                {
+                    Append("[错误] 文件不存在：" + local);
+                    return;
+                }
+
                 if (dir.Length == 0) dir = "/data/local/tmp/";
 
                 SetStatus("推送中");
@@ -930,12 +1008,16 @@ namespace UosAdb
                 if (!RequireSerial(out serial)) return;
 
                 string remote = RemoteFileBox.Text.Trim();
-                if (remote.Length == 0) { Append("[提示] 请填写远端文件路径。"); return; }
+                if (remote.Length == 0)
+                {
+                    Append("[提示] 请填写远端文件路径。");
+                    return;
+                }
 
                 var dlg = new SaveFileDialog
                 {
                     Filter = "所有文件 (*.*)|*.*",
-                    FileName = System.IO.Path.GetFileName(remote)
+                    FileName = Path.GetFileName(remote)
                 };
                 if (dlg.ShowDialog() != true) return;
 
@@ -989,6 +1071,7 @@ namespace UosAdb
                             bmp.Freeze();
                             Clipboard.SetImage(bmp);
                         }
+
                         Append("截图已复制到剪贴板。");
                     }
                     catch (Exception ex)
@@ -1042,7 +1125,11 @@ namespace UosAdb
                 if (!RequireSerial(out serial)) return;
 
                 string cmd = ShellBox.Text.Trim();
-                if (cmd.Length == 0) { Append("[提示] 请输入要执行的命令。"); return; }
+                if (cmd.Length == 0)
+                {
+                    Append("[提示] 请输入要执行的命令。");
+                    return;
+                }
 
                 var args = new List<string> { "-s", serial, "exec-out" };
                 args.AddRange(SplitCommand(cmd));
@@ -1067,14 +1154,26 @@ namespace UosAdb
             bool quote = false;
             foreach (char c in cmd)
             {
-                if (c == '"') { quote = !quote; continue; }
-                if (!quote && char.IsWhiteSpace(c))
+                if (c == '"')
                 {
-                    if (sb.Length > 0) { list.Add(sb.ToString()); sb.Length = 0; }
+                    quote = !quote;
                     continue;
                 }
+
+                if (!quote && char.IsWhiteSpace(c))
+                {
+                    if (sb.Length > 0)
+                    {
+                        list.Add(sb.ToString());
+                        sb.Length = 0;
+                    }
+
+                    continue;
+                }
+
                 sb.Append(c);
             }
+
             if (sb.Length > 0) list.Add(sb.ToString());
             return list.ToArray();
         }
@@ -1193,7 +1292,8 @@ namespace UosAdb
                     Append("[提示] 请先填写路径或点「自动检测」。");
                     return;
                 }
-                if (Directory.Exists(path)) path = System.IO.Path.Combine(path, "adb.exe");
+
+                if (Directory.Exists(path)) path = Path.Combine(path, "adb.exe");
 
                 if (!File.Exists(path))
                 {
@@ -1227,7 +1327,7 @@ namespace UosAdb
                 string path = AdbPathBox.Text.Trim().Trim('"');
                 if (path.Length > 0)
                 {
-                    if (Directory.Exists(path)) path = System.IO.Path.Combine(path, "adb.exe");
+                    if (Directory.Exists(path)) path = Path.Combine(path, "adb.exe");
                     if (!File.Exists(path))
                     {
                         Append("[错误] 文件不存在：" + path);
@@ -1283,9 +1383,9 @@ namespace UosAdb
             {
                 string path = ConfigStore.Path_;
                 if (File.Exists(path))
-                    System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + path + "\"");
+                    Process.Start("explorer.exe", "/select,\"" + path + "\"");
                 else
-                    System.Diagnostics.Process.Start("explorer.exe", "\"" + System.IO.Path.GetDirectoryName(path) + "\"");
+                    Process.Start("explorer.exe", "\"" + Path.GetDirectoryName(path) + "\"");
             }
             catch (Exception ex)
             {
@@ -1310,6 +1410,7 @@ namespace UosAdb
                 if (!seen.Add(s)) continue;
                 list.Add(s);
             }
+
             return list;
         }
 
@@ -1320,6 +1421,7 @@ namespace UosAdb
             {
                 if (!list.Contains(d.Serial, StringComparer.OrdinalIgnoreCase)) list.Add(d.Serial);
             }
+
             BatchIpBox.Text = string.Join(Environment.NewLine, list.ToArray());
             SetStatus("地址列表共 " + list.Count + " 个");
         }
@@ -1349,7 +1451,11 @@ namespace UosAdb
         {
             if (_batchRunning) return;
             if (!EnsureAdb()) return;
-            if (_busy) { Append("[提示] 有操作正在进行，请稍候。"); return; }
+            if (_busy)
+            {
+                Append("[提示] 有操作正在进行，请稍候。");
+                return;
+            }
 
             var targets = ParseTargets(BatchIpBox.Text);
             if (targets.Count == 0)
@@ -1373,6 +1479,7 @@ namespace UosAdb
                 SetStatus("缺少 APK");
                 return;
             }
+
             if (doRestart && pkg.Length == 0)
             {
                 Append("[提示] 勾选「安装后重启应用」时必须填写包名。");
@@ -1395,7 +1502,7 @@ namespace UosAdb
 
             Append("");
             Append("=== 批量操作开始：共 " + targets.Count + " 台"
-                   + (doInstall ? "，安装 " + System.IO.Path.GetFileName(apk) : "")
+                   + (doInstall ? "，安装 " + Path.GetFileName(apk) : "")
                    + (doRestart ? "，重启 " + pkg : "") + " ===");
 
             int ok = 0, fail = 0, skipped = 0;
@@ -1415,7 +1522,8 @@ namespace UosAdb
                     SetStatus("批量 " + (i + 1) + "/" + _batchItems.Count);
 
                     bool success = await RunBatchItemAsync(item, apk, pkg, doInstall, doRestart, doRetry, doDisconnect);
-                    if (success) ok++; else fail++;
+                    if (success) ok++;
+                    else fail++;
 
                     BatchProgress.Value = i + 1;
                 }
@@ -1454,7 +1562,7 @@ namespace UosAdb
                     var c = await Adb.RunTextAsync(_adbPath, new[] { "connect", item.Address }, 15000);
                     string cout = c.All ?? "";
                     bool connected = cout.IndexOf("connected to", StringComparison.OrdinalIgnoreCase) >= 0
-                                  || cout.IndexOf("already connected", StringComparison.OrdinalIgnoreCase) >= 0;
+                                     || cout.IndexOf("already connected", StringComparison.OrdinalIgnoreCase) >= 0;
                     if (!connected)
                     {
                         lastError = FirstLine(cout, "连接失败");
@@ -1463,7 +1571,7 @@ namespace UosAdb
 
                     if (doInstall)
                     {
-                        SetBatch(item, "安装中", TextMuted, System.IO.Path.GetFileName(apk));
+                        SetBatch(item, "安装中", TextMuted, Path.GetFileName(apk));
                         var ins = await Adb.RunTextAsync(_adbPath, new[] { "-s", item.Address, "install", "-r", apk });
                         if (ins.All.IndexOf("Success", StringComparison.OrdinalIgnoreCase) < 0)
                         {
@@ -1475,10 +1583,14 @@ namespace UosAdb
                     if (doRestart)
                     {
                         SetBatch(item, "重启中", TextMuted, pkg);
-                        await Adb.RunTextAsync(_adbPath, new[] { "-s", item.Address, "exec-out", "am", "force-stop", pkg });
+                        await Adb.RunTextAsync(_adbPath,
+                            new[] { "-s", item.Address, "exec-out", "am", "force-stop", pkg });
 
                         var resolve = await Adb.RunTextAsync(_adbPath,
-                            new[] { "-s", item.Address, "exec-out", "cmd", "package", "resolve-activity", "--brief", pkg });
+                            new[]
+                            {
+                                "-s", item.Address, "exec-out", "cmd", "package", "resolve-activity", "--brief", pkg
+                            });
                         string comp = resolve.All
                             .Split('\n')
                             .Select(x => x.Trim())
@@ -1515,9 +1627,15 @@ namespace UosAdb
             Append("[批量] " + item.Address + " → 失败：" + lastError);
             if (doDisconnect)
             {
-                try { await Adb.RunTextAsync(_adbPath, new[] { "disconnect", item.Address }); }
-                catch { }
+                try
+                {
+                    await Adb.RunTextAsync(_adbPath, new[] { "disconnect", item.Address });
+                }
+                catch
+                {
+                }
             }
+
             return false;
         }
 
@@ -1537,6 +1655,7 @@ namespace UosAdb
                 if (line.Length == 0 || line.StartsWith("$")) continue;
                 return line.Length > 60 ? line.Substring(0, 60) + "…" : line;
             }
+
             return fallback;
         }
 
@@ -1546,7 +1665,7 @@ namespace UosAdb
         {
             try
             {
-                var asm = System.Reflection.Assembly.GetExecutingAssembly();
+                var asm = Assembly.GetExecutingAssembly();
                 string ver = ShortVersion(asm.GetName().Version.ToString());
                 string exe = asm.Location;
                 var fi = new FileInfo(exe);
@@ -1555,8 +1674,14 @@ namespace UosAdb
                 NavVersion.Text = "v" + ver;
 
                 string framework;
-                try { framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription; }
-                catch { framework = ".NET Framework " + Environment.Version; }
+                try
+                {
+                    framework = RuntimeInformation.FrameworkDescription;
+                }
+                catch
+                {
+                    framework = ".NET Framework " + Environment.Version;
+                }
 
                 var sb = new StringBuilder();
                 sb.AppendLine("版本：" + ver);
@@ -1566,7 +1691,6 @@ namespace UosAdb
                 sb.AppendLine("SHA256：" + Sha256Of(exe));
                 sb.AppendLine("运行时：" + framework);
                 sb.AppendLine("系统：" + OsDescription());
-                sb.AppendLine("字体：" + FontLoader.Source);
                 sb.AppendLine("adb：" + (_adbPath ?? "未找到"));
                 sb.AppendLine("配置：" + ConfigStore.Path_);
                 sb.AppendLine("说明：远程命令统一走 adb exec-out，适配 UOS 等无 pm/am 直连环境的设备。");
@@ -1590,7 +1714,7 @@ namespace UosAdb
         {
             try
             {
-                using (var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                using (var key = Registry.LocalMachine.OpenSubKey(
                            @"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
                 {
                     if (key != null)
@@ -1614,6 +1738,7 @@ namespace UosAdb
             {
                 // 读取注册表失败时回退
             }
+
             return Environment.OSVersion.VersionString;
         }
 
@@ -1621,7 +1746,7 @@ namespace UosAdb
         {
             try
             {
-                using (var sha = System.Security.Cryptography.SHA256.Create())
+                using (var sha = SHA256.Create())
                 using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                 {
                     byte[] hash = sha.ComputeHash(fs);
@@ -1667,7 +1792,11 @@ namespace UosAdb
 
         private void SaveOutput_Click(object sender, RoutedEventArgs e)
         {
-            if (OutputBox.Text.Length == 0) { Append("[提示] 输出为空。"); return; }
+            if (OutputBox.Text.Length == 0)
+            {
+                Append("[提示] 输出为空。");
+                return;
+            }
 
             var dlg = new SaveFileDialog
             {

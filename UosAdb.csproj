@@ -15,10 +15,4 @@
     <Product>UOS ADB 工具</Product>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- 字体随程序集打包（WPF pack 资源），用户无需安装；文件缺失时自动回退系统字体 -->
-    <Resource Include="Fonts\*.ttf" />
-    <Resource Include="Fonts\*.otf" />
-  </ItemGroup>
-
 </Project>

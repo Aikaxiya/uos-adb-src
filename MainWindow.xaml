@@ -13,8 +13,8 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="208"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="208" />
+            <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- ================================================================
@@ -28,21 +28,21 @@
                     <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource PrimaryBrush}">
                         <Border.Effect>
                             <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270"
-                                              Opacity="0.25" Color="#1677FF"/>
+                                              Opacity="0.25" Color="#1677FF" />
                         </Border.Effect>
                         <TextBlock Text="U" Foreground="#FFFFFF" FontSize="16" FontWeight="Bold"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="UOS ADB" FontSize="15" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TitleBrush}"/>
+                                   Foreground="{StaticResource TitleBrush}" />
                         <TextBlock Text="Device Toolbox" FontSize="10.5"
-                                   Foreground="{StaticResource MutedBrush}" Margin="0,1,0,0"/>
+                                   Foreground="{StaticResource MutedBrush}" Margin="0,1,0,0" />
                     </StackPanel>
                 </StackPanel>
 
                 <TextBlock x:Name="NavVersion" DockPanel.Dock="Bottom" Text="v1.2.0" FontSize="11"
-                           Foreground="{StaticResource MutedBrush}" Margin="24,0,0,18"/>
+                           Foreground="{StaticResource MutedBrush}" Margin="24,0,0,18" />
 
                 <!-- 导航 -->
                 <ListBox x:Name="NavList" DockPanel.Dock="Top" Background="Transparent"
@@ -55,8 +55,8 @@
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Data="M3.5,5 H16.5 V13 H3.5 Z M7,16.5 H13 M10,13 V16.5"
-                                  VerticalAlignment="Center"/>
-                            <TextBlock Text="设备连接" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="设备连接" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
 
@@ -66,8 +66,8 @@
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Data="M4,4 H9.5 V9.5 H4 Z M14.5,4 H20 V9.5 H14.5 Z M4,14.5 H9.5 V20 H4 Z M14.5,14.5 H20 V20 H14.5 Z"
-                                  VerticalAlignment="Center"/>
-                            <TextBlock Text="应用管理" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="应用管理" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
 
@@ -77,8 +77,8 @@
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Data="M12,3.5 L20.5,8 L12,12.5 L3.5,8 Z M3.5,12 L12,16.5 L20.5,12 M3.5,16 L12,20.5 L20.5,16"
-                                  VerticalAlignment="Center"/>
-                            <TextBlock Text="批量操作" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="批量操作" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
 
@@ -88,8 +88,8 @@
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Data="M3.5,6.5 H9 L11,8.5 H20.5 V19 H3.5 Z M9,13.5 H14.5 M12.5,11.5 L14.5,13.5 L12.5,15.5"
-                                  VerticalAlignment="Center"/>
-                            <TextBlock Text="文件传输" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="文件传输" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
 
@@ -99,8 +99,8 @@
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Data="M4,6 L9.5,11.5 L4,17 M12,17.5 H20"
-                                  VerticalAlignment="Center"/>
-                            <TextBlock Text="调试工具" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="调试工具" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
 
@@ -110,8 +110,8 @@
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Data="M3.5,8 H20.5 M3.5,16 H20.5 M8.5,8 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 M15.5,16 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0"
-                                  VerticalAlignment="Center"/>
-                            <TextBlock Text="设置" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="设置" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
 
@@ -121,8 +121,8 @@
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Data="M12,3.5 A8.5,8.5 0 1,0 12,20.5 A8.5,8.5 0 1,0 12,3.5 Z M12,11 V16 M12,7.8 V8.4"
-                                  VerticalAlignment="Center"/>
-                            <TextBlock Text="关于" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="关于" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
 
@@ -135,57 +135,57 @@
              ================================================================ -->
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
             <!-- 顶部：页面标题 + 设备状态胶囊 -->
             <Grid Grid.Row="0" Margin="28,22,28,0" Height="40">
 
                 <TextBlock x:Name="PageTitle" Text="设备连接" FontSize="19" FontWeight="SemiBold"
-                           Foreground="{StaticResource TitleBrush}" VerticalAlignment="Center"/>
+                           Foreground="{StaticResource TitleBrush}" VerticalAlignment="Center" />
 
                 <Grid HorizontalAlignment="Right" VerticalAlignment="Center">
                     <!-- 阴影单独一层，胶囊里的文字才能保持 ClearType 清晰度 -->
                     <Border Height="38" CornerRadius="19" Background="#FFFFFF"
-                            Effect="{StaticResource PillShadow}"/>
+                            Effect="{StaticResource PillShadow}" />
 
                     <Border x:Name="DevicePill" Height="38" CornerRadius="19"
                             Background="#FFFFFF" BorderBrush="#EEF0F3" BorderThickness="1" Padding="14,0"
                             Cursor="Hand"
                             MouseLeftButtonUp="DevicePill_Click"
                             MouseEnter="DevicePill_MouseEnter" MouseLeave="DevicePill_MouseLeave">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
 
-                        <!-- 呼吸灯：外层光晕 + 内核 -->
-                        <Grid x:Name="PillHaloHost" Width="12" Height="12" Margin="0,0,9,0">
-                            <Ellipse x:Name="PillHalo" Fill="{StaticResource SuccessBrush}" Opacity="0.28">
-                                <Ellipse.Effect>
-                                    <BlurEffect Radius="6"/>
-                                </Ellipse.Effect>
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                 From="0.55" To="0.10" Duration="0:0:1.4"/>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-                            </Ellipse>
-                            <Ellipse x:Name="PillDot" Width="8" Height="8" Fill="#C9CDD4"/>
-                        </Grid>
+                            <!-- 呼吸灯：外层光晕 + 内核 -->
+                            <Grid x:Name="PillHaloHost" Width="12" Height="12" Margin="0,0,9,0">
+                                <Ellipse x:Name="PillHalo" Fill="{StaticResource SuccessBrush}" Opacity="0.28">
+                                    <Ellipse.Effect>
+                                        <BlurEffect Radius="6" />
+                                    </Ellipse.Effect>
+                                    <Ellipse.Triggers>
+                                        <EventTrigger RoutedEvent="Loaded">
+                                            <BeginStoryboard>
+                                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                     From="0.55" To="0.10" Duration="0:0:1.4" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </Ellipse.Triggers>
+                                </Ellipse>
+                                <Ellipse x:Name="PillDot" Width="8" Height="8" Fill="#C9CDD4" />
+                            </Grid>
 
-                        <TextBlock x:Name="PillText" Text="未连接设备" FontSize="12.5"
-                                   Foreground="{StaticResource BodyBrush}" VerticalAlignment="Center"
-                                   MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="PillText" Text="未连接设备" FontSize="12.5"
+                                       Foreground="{StaticResource BodyBrush}" VerticalAlignment="Center"
+                                       MaxWidth="220" TextTrimming="CharacterEllipsis" />
 
-                        <Path Data="M0,0 L4,4 L8,0" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.5"
-                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                              Margin="9,2,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
+                            <Path Data="M0,0 L4,4 L8,0" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Margin="9,2,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
                     </Border>
                 </Grid>
 
@@ -198,18 +198,18 @@
                             Effect="{StaticResource PopupShadow}">
                         <StackPanel>
                             <TextBlock Text="切换设备" FontSize="11.5" Foreground="{StaticResource MutedBrush}"
-                                       Margin="10,6,0,6"/>
+                                       Margin="10,6,0,6" />
                             <ListBox x:Name="PillDeviceList" MaxHeight="240" Background="Transparent"
                                      BorderThickness="0" ItemContainerStyle="{StaticResource PillItem}"
                                      ItemTemplate="{StaticResource PillRow}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     SelectionChanged="PillDeviceList_SelectionChanged"/>
-                            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,8,6,6"/>
+                                     SelectionChanged="PillDeviceList_SelectionChanged" />
+                            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="6,8,6,6" />
                             <DockPanel Margin="2,0,2,0">
                                 <Button Content="刷新设备" Style="{StaticResource TextButton}"
-                                        Click="PopupRefresh_Click" HorizontalAlignment="Left"/>
+                                        Click="PopupRefresh_Click" HorizontalAlignment="Left" />
                                 <Button Content="断开全部" Style="{StaticResource TextButton}"
-                                        Click="PopupDisconnectAll_Click" HorizontalAlignment="Right"/>
+                                        Click="PopupDisconnectAll_Click" HorizontalAlignment="Right" />
                             </DockPanel>
                         </StackPanel>
                     </Border>
@@ -226,42 +226,42 @@
                         <StackPanel x:Name="PageDevice">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="设备地址" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="设备地址" Style="{StaticResource FieldLabel}" />
                                 <TextBox x:Name="AddressBox" Grid.Column="1" Style="{StaticResource TextInput}"
-                                         Text="192.168.0.100:5555" KeyDown="AddressBox_KeyDown"/>
+                                         Text="192.168.0.100:5555" KeyDown="AddressBox_KeyDown" />
                                 <Button Grid.Column="2" Content="连接" Style="{StaticResource PrimaryButton}"
-                                        Click="Connect_Click" Margin="12,0,0,0"/>
+                                        Click="Connect_Click" Margin="12,0,0,0" />
                                 <Button Grid.Column="3" Content="最近" Style="{StaticResource DefaultButton}"
-                                        Click="Recent_Click" Margin="8,0,0,0"/>
+                                        Click="Recent_Click" Margin="8,0,0,0" />
                                 <Button Grid.Column="4" Content="断开" Style="{StaticResource DefaultButton}"
-                                        Click="Disconnect_Click" Margin="8,0,0,0"/>
+                                        Click="Disconnect_Click" Margin="8,0,0,0" />
                             </Grid>
 
                             <Grid Margin="0,20,0,0">
                                 <TextBlock Text="已连接设备" Style="{StaticResource SectionTitle}" Margin="0,0,0,0"
-                                           VerticalAlignment="Center"/>
+                                           VerticalAlignment="Center" />
                                 <Button Content="刷新" Style="{StaticResource TextButton}"
                                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                                        Click="Refresh_Click"/>
+                                        Click="Refresh_Click" />
                             </Grid>
 
                             <ListBox x:Name="DeviceList" Height="134" Background="Transparent" BorderThickness="0"
                                      Margin="0,8,0,0" ItemContainerStyle="{StaticResource DeviceItem}"
                                      ItemTemplate="{StaticResource DeviceRow}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     SelectionChanged="DeviceList_SelectionChanged"/>
+                                     SelectionChanged="DeviceList_SelectionChanged" />
 
                             <WrapPanel Margin="0,14,0,0">
                                 <Button x:Name="BtnInfo" Content="读取设备信息" Style="{StaticResource DefaultButton}"
-                                        Click="DeviceInfo_Click" Margin="0,0,8,8"/>
+                                        Click="DeviceInfo_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnTcpip" Content="开启无线调试 (tcpip 5555)"
-                                        Style="{StaticResource DefaultButton}" Click="Tcpip_Click" Margin="0,0,8,8"/>
+                                        Style="{StaticResource DefaultButton}" Click="Tcpip_Click" Margin="0,0,8,8" />
                             </WrapPanel>
                         </StackPanel>
 
@@ -269,53 +269,53 @@
                         <StackPanel x:Name="PageApp" Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="APK 文件" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="ApkPathBox" Grid.Column="1" Style="{StaticResource TextInput}"/>
+                                <TextBlock Text="APK 文件" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="ApkPathBox" Grid.Column="1" Style="{StaticResource TextInput}" />
                                 <Button Grid.Column="2" Content="选择文件" Style="{StaticResource DefaultButton}"
-                                        Click="Browse_Click" Margin="12,0,0,0"/>
+                                        Click="Browse_Click" Margin="12,0,0,0" />
                             </Grid>
 
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="包名" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="PackageBox" Grid.Column="1" Style="{StaticResource TextInput}"/>
+                                <TextBlock Text="包名" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="PackageBox" Grid.Column="1" Style="{StaticResource TextInput}" />
                                 <Button Grid.Column="2" Content="列出应用" Style="{StaticResource DefaultButton}"
-                                        Click="ListPackages_Click" Margin="12,0,0,0"/>
+                                        Click="ListPackages_Click" Margin="12,0,0,0" />
                             </Grid>
 
                             <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                                <CheckBox x:Name="ChkDowngrade" Content="允许降级 (-d)" Style="{StaticResource Check}"/>
+                                <CheckBox x:Name="ChkDowngrade" Content="允许降级 (-d)" Style="{StaticResource Check}" />
                                 <CheckBox x:Name="ChkGrant" Content="授予全部权限 (-g)" Style="{StaticResource Check}"
-                                          Margin="20,0,0,0"/>
+                                          Margin="20,0,0,0" />
                                 <CheckBox x:Name="ChkKeepData" Content="卸载保留数据 (-k)" Style="{StaticResource Check}"
-                                          Margin="20,0,0,0"/>
+                                          Margin="20,0,0,0" />
                                 <CheckBox x:Name="ChkSystem" Content="列表含系统应用" Style="{StaticResource Check}"
-                                          Margin="20,0,0,0"/>
+                                          Margin="20,0,0,0" />
                             </StackPanel>
 
                             <WrapPanel Margin="0,18,0,0">
                                 <Button x:Name="BtnInstall" Content="安装 APK" Style="{StaticResource PrimaryButton}"
-                                        Click="Install_Click" Margin="0,0,8,8"/>
+                                        Click="Install_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnUninstall" Content="卸载" Style="{StaticResource DefaultButton}"
-                                        Click="Uninstall_Click" Margin="0,0,8,8"/>
+                                        Click="Uninstall_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnLaunch" Content="打开应用" Style="{StaticResource DefaultButton}"
-                                        Click="Launch_Click" Margin="0,0,8,8"/>
+                                        Click="Launch_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnStop" Content="退出应用" Style="{StaticResource DefaultButton}"
-                                        Click="Stop_Click" Margin="0,0,8,8"/>
+                                        Click="Stop_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnClearData" Content="清除数据" Style="{StaticResource DefaultButton}"
-                                        Click="ClearData_Click" Margin="0,0,8,8"/>
+                                        Click="ClearData_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnAppInfo" Content="应用详情" Style="{StaticResource DefaultButton}"
-                                        Click="AppInfo_Click" Margin="0,0,8,8"/>
+                                        Click="AppInfo_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnExport" Content="导出 APK" Style="{StaticResource DefaultButton}"
-                                        Click="Export_Click" Margin="0,0,8,8"/>
+                                        Click="Export_Click" Margin="0,0,8,8" />
                             </WrapPanel>
                         </StackPanel>
 
@@ -323,84 +323,84 @@
                         <StackPanel x:Name="PageBatch" Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="设备地址" Style="{StaticResource FieldLabel}"
-                                           VerticalAlignment="Top" Margin="0,9,12,0"/>
+                                           VerticalAlignment="Top" Margin="0,9,12,0" />
                                 <TextBox x:Name="BatchIpBox" Grid.Column="1" Style="{StaticResource TextArea}"
-                                         ToolTip="每行一个地址，支持直接粘贴；不写端口时自动补 :5555"/>
+                                         ToolTip="每行一个地址，支持直接粘贴；不写端口时自动补 :5555" />
                                 <StackPanel Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Top">
                                     <Button Content="导入已连接" Style="{StaticResource DefaultButton}"
                                             Height="30" Padding="10,0" FontSize="12"
-                                            Click="BatchImport_Click"/>
+                                            Click="BatchImport_Click" />
                                     <Button Content="整理去重" Style="{StaticResource DefaultButton}"
                                             Height="30" Padding="10,0" FontSize="12"
-                                            Click="BatchNormalize_Click" Margin="0,6,0,0"/>
+                                            Click="BatchNormalize_Click" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Grid>
 
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="APK 文件" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="BatchApkBox" Grid.Column="1" Style="{StaticResource TextInput}"/>
+                                <TextBlock Text="APK 文件" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="BatchApkBox" Grid.Column="1" Style="{StaticResource TextInput}" />
                                 <Button Grid.Column="2" Content="选择文件" Style="{StaticResource DefaultButton}"
-                                        Click="BatchBrowseApk_Click" Margin="12,0,0,0"/>
+                                        Click="BatchBrowseApk_Click" Margin="12,0,0,0" />
                             </Grid>
 
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="包名" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="BatchPackageBox" Grid.Column="1" Style="{StaticResource TextInput}"/>
+                                <TextBlock Text="包名" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="BatchPackageBox" Grid.Column="1" Style="{StaticResource TextInput}" />
                                 <TextBlock Grid.Column="2" Text="重启应用时必填" Style="{StaticResource Hint}"
-                                           VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                           VerticalAlignment="Center" Margin="12,0,0,0" />
                             </Grid>
 
                             <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                                 <CheckBox x:Name="BatchChkInstall" Content="安装 APK" Style="{StaticResource Check}"
-                                          IsChecked="True"/>
+                                          IsChecked="True" />
                                 <CheckBox x:Name="BatchChkRestart" Content="安装后重启应用"
-                                          Style="{StaticResource Check}" IsChecked="True" Margin="20,0,0,0"/>
+                                          Style="{StaticResource Check}" IsChecked="True" Margin="20,0,0,0" />
                                 <CheckBox x:Name="BatchChkRetry" Content="失败重试 1 次"
-                                          Style="{StaticResource Check}" Margin="20,0,0,0"/>
+                                          Style="{StaticResource Check}" Margin="20,0,0,0" />
                                 <CheckBox x:Name="BatchChkDisconnect" Content="完成后断开"
-                                          Style="{StaticResource Check}" Margin="20,0,0,0"/>
+                                          Style="{StaticResource Check}" Margin="20,0,0,0" />
                             </StackPanel>
 
                             <Grid Margin="0,16,0,0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <Button x:Name="BatchRunBtn" Content="开始批量执行"
-                                        Style="{StaticResource PrimaryButton}" Click="BatchRun_Click"/>
+                                        Style="{StaticResource PrimaryButton}" Click="BatchRun_Click" />
                                 <Button x:Name="BatchStopBtn" Grid.Column="1" Content="停止"
                                         Style="{StaticResource DefaultButton}" Click="BatchStop_Click"
-                                        IsEnabled="False" Margin="8,0,0,0"/>
+                                        IsEnabled="False" Margin="8,0,0,0" />
                                 <ProgressBar x:Name="BatchProgress" Grid.Column="2" Style="{StaticResource Bar}"
-                                             Margin="18,0,18,0" VerticalAlignment="Center" Maximum="1" Value="0"/>
+                                             Margin="18,0,18,0" VerticalAlignment="Center" Maximum="1" Value="0" />
                                 <TextBlock x:Name="BatchSummary" Grid.Column="3" Text="未开始"
                                            Foreground="{StaticResource MutedBrush}" FontSize="12"
                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                           MaxWidth="300"/>
+                                           MaxWidth="300" />
                             </Grid>
 
                             <Border Background="#F8FAFC" CornerRadius="10" Height="100" Margin="0,14,0,0">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                                               HorizontalScrollBarVisibility="Disabled">
                                     <ItemsControl x:Name="BatchList" ItemTemplate="{StaticResource BatchRow}"
-                                                  Margin="14,10,10,10"/>
+                                                  Margin="14,10,10,10" />
                                 </ScrollViewer>
                             </Border>
                         </StackPanel>
@@ -409,49 +409,49 @@
                         <StackPanel x:Name="PageFiles" Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="本地文件" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="FilePushBox" Grid.Column="1" Style="{StaticResource TextInput}"/>
+                                <TextBlock Text="本地文件" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="FilePushBox" Grid.Column="1" Style="{StaticResource TextInput}" />
                                 <Button Grid.Column="2" Content="选择" Style="{StaticResource DefaultButton}"
-                                        Click="BrowsePush_Click" Margin="12,0,0,0"/>
+                                        Click="BrowsePush_Click" Margin="12,0,0,0" />
                             </Grid>
 
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="远端目录" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="远端目录" Style="{StaticResource FieldLabel}" />
                                 <TextBox x:Name="RemoteDirBox" Grid.Column="1" Style="{StaticResource TextInput}"
-                                         Text="/data/local/tmp/"/>
+                                         Text="/data/local/tmp/" />
                                 <Button x:Name="BtnPush" Grid.Column="2" Content="推送"
-                                        Style="{StaticResource DefaultButton}" Click="Push_Click" Margin="12,0,0,0"/>
+                                        Style="{StaticResource DefaultButton}" Click="Push_Click" Margin="12,0,0,0" />
                             </Grid>
 
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="远端文件" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="远端文件" Style="{StaticResource FieldLabel}" />
                                 <TextBox x:Name="RemoteFileBox" Grid.Column="1" Style="{StaticResource TextInput}"
-                                         Text="/data/local/tmp/test.apk"/>
+                                         Text="/data/local/tmp/test.apk" />
                                 <Button x:Name="BtnPull" Grid.Column="2" Content="拉取到本地"
-                                        Style="{StaticResource DefaultButton}" Click="Pull_Click" Margin="12,0,0,0"/>
+                                        Style="{StaticResource DefaultButton}" Click="Pull_Click" Margin="12,0,0,0" />
                             </Grid>
 
                             <WrapPanel Margin="0,18,0,0">
                                 <Button x:Name="BtnShot" Content="截图" Style="{StaticResource PrimaryButton}"
-                                        Click="Screenshot_Click" Margin="0,0,8,8"/>
+                                        Click="Screenshot_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnRecord" Content="录屏 10 秒" Style="{StaticResource DefaultButton}"
-                                        Click="Record_Click" Margin="0,0,18,8"/>
+                                        Click="Record_Click" Margin="0,0,18,8" />
                                 <CheckBox x:Name="ChkClipboard" Content="截图后复制到剪贴板"
-                                          Style="{StaticResource Check}" VerticalAlignment="Center" Margin="0,0,0,8"/>
+                                          Style="{StaticResource Check}" VerticalAlignment="Center" Margin="0,0,0,8" />
                             </WrapPanel>
                         </StackPanel>
 
@@ -459,41 +459,42 @@
                         <StackPanel x:Name="PageDebug" Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="shell 命令" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="shell 命令" Style="{StaticResource FieldLabel}" />
                                 <TextBox x:Name="ShellBox" Grid.Column="1" Style="{StaticResource TextInput}"
-                                         KeyDown="ShellBox_KeyDown"/>
+                                         KeyDown="ShellBox_KeyDown" />
                                 <Button x:Name="BtnRunShell" Grid.Column="2" Content="执行"
-                                        Style="{StaticResource PrimaryButton}" Click="RunShell_Click" Margin="12,0,0,0"/>
+                                        Style="{StaticResource PrimaryButton}" Click="RunShell_Click" Margin="12,0,0,0" />
                             </Grid>
 
-                            <TextBlock Text="常用按键" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="常用按键" Style="{StaticResource SectionTitle}" />
                             <WrapPanel>
                                 <Button x:Name="BtnKeyHome" Content="Home" Style="{StaticResource DefaultButton}"
-                                        Tag="3" Click="Key_Click" Margin="0,0,8,8"/>
+                                        Tag="3" Click="Key_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnKeyBack" Content="返回" Style="{StaticResource DefaultButton}"
-                                        Tag="4" Click="Key_Click" Margin="0,0,8,8"/>
+                                        Tag="4" Click="Key_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnKeyRecent" Content="最近任务" Style="{StaticResource DefaultButton}"
-                                        Tag="187" Click="Key_Click" Margin="0,0,8,8"/>
+                                        Tag="187" Click="Key_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnKeyPower" Content="电源" Style="{StaticResource DefaultButton}"
-                                        Tag="26" Click="Key_Click" Margin="0,0,8,8"/>
+                                        Tag="26" Click="Key_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnKeyVolUp" Content="音量 +" Style="{StaticResource DefaultButton}"
-                                        Tag="24" Click="Key_Click" Margin="0,0,8,8"/>
+                                        Tag="24" Click="Key_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnKeyVolDown" Content="音量 -" Style="{StaticResource DefaultButton}"
-                                        Tag="25" Click="Key_Click" Margin="0,0,8,8"/>
+                                        Tag="25" Click="Key_Click" Margin="0,0,8,8" />
                             </WrapPanel>
 
-                            <TextBlock Text="设备控制" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="设备控制" Style="{StaticResource SectionTitle}" />
                             <WrapPanel>
                                 <Button x:Name="BtnReboot" Content="重启设备" Style="{StaticResource DefaultButton}"
-                                        Click="Reboot_Click" Margin="0,0,8,8"/>
+                                        Click="Reboot_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnShutdown" Content="关机" Style="{StaticResource DefaultButton}"
-                                        Click="Shutdown_Click" Margin="0,0,8,8"/>
-                                <Button x:Name="BtnLogcat" Content="抓取日志 (200 行)" Style="{StaticResource DefaultButton}"
-                                        Click="Logcat_Click" Margin="0,0,8,8"/>
+                                        Click="Shutdown_Click" Margin="0,0,8,8" />
+                                <Button x:Name="BtnLogcat" Content="抓取日志 (200 行)"
+                                        Style="{StaticResource DefaultButton}"
+                                        Click="Logcat_Click" Margin="0,0,8,8" />
                             </WrapPanel>
                         </StackPanel>
 
@@ -501,39 +502,39 @@
                         <StackPanel x:Name="PageSettings" Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="adb.exe" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="AdbPathBox" Grid.Column="1" Style="{StaticResource TextInput}"/>
+                                <TextBlock Text="adb.exe" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="AdbPathBox" Grid.Column="1" Style="{StaticResource TextInput}" />
                                 <Button Grid.Column="2" Content="浏览" Style="{StaticResource DefaultButton}"
-                                        Click="BrowseAdb_Click" Margin="12,0,0,0"/>
+                                        Click="BrowseAdb_Click" Margin="12,0,0,0" />
                             </Grid>
 
                             <WrapPanel Margin="0,16,0,0">
                                 <Button Content="自动检测" Style="{StaticResource PrimaryButton}"
-                                        Click="DetectAdb_Click" Margin="0,0,8,8"/>
+                                        Click="DetectAdb_Click" Margin="0,0,8,8" />
                                 <Button Content="测试" Style="{StaticResource DefaultButton}"
-                                        Click="TestAdb_Click" Margin="0,0,8,8"/>
+                                        Click="TestAdb_Click" Margin="0,0,8,8" />
                                 <Button Content="保存" Style="{StaticResource DefaultButton}"
-                                        Click="SaveAdb_Click" Margin="0,0,8,8"/>
+                                        Click="SaveAdb_Click" Margin="0,0,8,8" />
                                 <Button Content="重启 ADB 服务" Style="{StaticResource DefaultButton}"
-                                        Click="RestartAdb_Click" Margin="0,0,8,8"/>
+                                        Click="RestartAdb_Click" Margin="0,0,8,8" />
                                 <Button Content="打开配置目录" Style="{StaticResource DefaultButton}"
-                                        Click="OpenConfigDir_Click" Margin="0,0,8,8"/>
+                                        Click="OpenConfigDir_Click" Margin="0,0,8,8" />
                             </WrapPanel>
 
                             <CheckBox x:Name="ChkAutoRefresh" Content="每 5 秒自动刷新设备列表"
-                                      Style="{StaticResource Check}" Margin="0,4,0,0"/>
+                                      Style="{StaticResource Check}" Margin="0,4,0,0" />
 
                             <Border Background="#F8FAFC" CornerRadius="10" Padding="16,14" Margin="0,16,0,0">
                                 <StackPanel>
                                     <TextBlock x:Name="AdbStateText" Text="未检测到 adb"
                                                Foreground="{StaticResource TitleBrush}" FontSize="12.5"
-                                               TextWrapping="Wrap"/>
+                                               TextWrapping="Wrap" />
                                     <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
-                                               Text="留空时按顺序查找：程序所在目录 → 系统 PATH → Android SDK 默认目录。本程序可放在任意位置运行，只需指定一次 adb 位置。"/>
+                                               Text="留空时按顺序查找：程序所在目录 → 系统 PATH → Android SDK 默认目录。本程序可放在任意位置运行，只需指定一次 adb 位置。" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -542,26 +543,26 @@
                         <StackPanel x:Name="PageAbout" Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="UOS ADB 工具" FontSize="16" FontWeight="SemiBold"
-                                               Foreground="{StaticResource TitleBrush}" VerticalAlignment="Center"/>
+                                               Foreground="{StaticResource TitleBrush}" VerticalAlignment="Center" />
                                     <Border Background="{StaticResource PrimarySoftBrush}" CornerRadius="9"
                                             Padding="10,2" Margin="10,0,0,0" VerticalAlignment="Center">
                                         <TextBlock x:Name="AboutVersion" Text="v1.2.0" FontSize="11.5"
-                                                   Foreground="{StaticResource PrimaryBrush}"/>
+                                                   Foreground="{StaticResource PrimaryBrush}" />
                                     </Border>
                                 </StackPanel>
                                 <Button Grid.Column="1" Content="复制信息" Style="{StaticResource DefaultButton}"
-                                        Click="AboutCopy_Click" VerticalAlignment="Center"/>
+                                        Click="AboutCopy_Click" VerticalAlignment="Center" />
                             </Grid>
 
                             <Border Background="#F8FAFC" CornerRadius="10" Padding="16,14" Margin="0,16,0,0">
-                                <TextBlock x:Name="AboutInfo" FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                <TextBlock x:Name="AboutInfo" FontFamily="{DynamicResource AppFont}" FontSize="12"
                                            LineHeight="21" Foreground="#334155" TextWrapping="Wrap"
-                                           Text="正在读取…"/>
+                                           Text="正在读取…" />
                             </Border>
                         </StackPanel>
 
@@ -577,27 +578,27 @@
                         <DockPanel>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Ellipse Width="7" Height="7" Fill="{StaticResource SuccessBrush}"
-                                         VerticalAlignment="Center"/>
+                                         VerticalAlignment="Center" />
                                 <TextBlock Text="ADB 输出" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TitleBrush}" Margin="8,0,0,0"/>
+                                           Foreground="{StaticResource TitleBrush}" Margin="8,0,0,0" />
                             </StackPanel>
 
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button x:Name="BtnCopyOut" Content="复制" Style="{StaticResource TextButton}"
-                                        Click="CopyOutput_Click"/>
+                                        Click="CopyOutput_Click" />
                                 <Button x:Name="BtnSaveOut" Content="保存" Style="{StaticResource TextButton}"
-                                        Click="SaveOutput_Click"/>
-                                <Button Content="清空" Style="{StaticResource TextButton}" Click="Clear_Click"/>
+                                        Click="SaveOutput_Click" />
+                                <Button Content="清空" Style="{StaticResource TextButton}" Click="Clear_Click" />
                             </StackPanel>
 
                             <TextBlock x:Name="StatusText" DockPanel.Dock="Right" Text="就绪"
                                        Foreground="{StaticResource MutedBrush}" FontSize="12"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis" MaxWidth="360" Margin="16,0,10,0"/>
+                                       TextTrimming="CharacterEllipsis" MaxWidth="360" Margin="16,0,10,0" />
                         </DockPanel>
                     </Border>
 
-                    <TextBox x:Name="OutputBox" Style="{StaticResource TerminalBox}"/>
+                    <TextBox x:Name="OutputBox" Style="{StaticResource TerminalBox}" />
                 </DockPanel>
             </ContentControl>
 

@@ -29,3 +29,4 @@ D:\little-tools\uos-adb-src\obj\Release\net48\UosAdb.csproj.CoreCompileInputs.ca
 D:\little-tools\uos-adb-src\obj\Release\net48\uos-adb-tool.exe
 D:\little-tools\uos-adb-src\obj\Release\net48\uos-adb-tool.pdb
 D:\little-tools\uos-adb-src\obj\Release\net48\App.baml
+D:\little-tools\uos-adb-src\obj\Release\net48\UosAdb.sourcelink.json
