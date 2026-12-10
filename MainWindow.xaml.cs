@@ -261,7 +261,8 @@ namespace UosAdb
             var buttons = new Button[]
             {
                 BtnInfo, BtnTcpip, BtnInstall, BtnUninstall, BtnLaunch, BtnStop, BtnClearData,
-                BtnAppInfo, BtnExport, BtnPush, BtnPull, BtnShot, BtnRecord, BtnRunShell,
+                BtnAppInfo, BtnExport, BtnRestartApp, BtnGrantInstall, BtnPush, BtnPull, BtnShot, BtnRecord,
+                BtnRunShell,
                 BtnKeyHome, BtnKeyBack, BtnKeyRecent, BtnKeyPower, BtnKeyVolUp, BtnKeyVolDown,
                 BtnReboot, BtnShutdown, BtnLogcat
             };
@@ -959,6 +960,140 @@ namespace UosAdb
                 var pull = await Adb.RunTextAsync(_adbPath, new[] { "-s", serial, "pull", remote, dlg.FileName });
                 Append(pull.All);
                 SetStatus(pull.ExitCode == 0 ? "已导出到 " + dlg.FileName : "导出失败");
+            });
+        }
+
+        private async void RestartApp_Click(object sender, RoutedEventArgs e)
+        {
+            await Guard(async () =>
+            {
+                string serial;
+                if (!RequireSerial(out serial))
+                {
+                    return;
+                }
+
+                string pkg = PackageBox.Text.Trim();
+                if (pkg.Length == 0)
+                {
+                    Append("[提示] 请填写包名。");
+                    return;
+                }
+
+                SetStatus("重启应用中");
+                Append("$ adb exec-out am force-stop " + pkg);
+                var stop = await Adb.RunTextAsync(_adbPath,
+                    new[] { "-s", serial, "exec-out", "am", "force-stop", pkg });
+                if (!string.IsNullOrEmpty(stop.All))
+                {
+                    Append(stop.All);
+                }
+
+                var resolve = await Adb.RunTextAsync(_adbPath,
+                    new[] { "-s", serial, "exec-out", "cmd", "package", "resolve-activity", "--brief", pkg });
+                string component = resolve.All
+                    .Split('\n')
+                    .Select(l => l.Trim())
+                    .LastOrDefault(l => l.Contains("/"));
+
+                if (component == null ||
+                    component.IndexOf("No activity found", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    Append("[错误] 未找到 " + pkg + " 的启动入口，请确认包名正确。");
+                    SetStatus("重启失败");
+                    return;
+                }
+
+                Append("$ adb exec-out am start -n " + component);
+                var start = await Adb.RunTextAsync(_adbPath,
+                    new[] { "-s", serial, "exec-out", "am", "start", "-n", component });
+                Append(start.All);
+
+                bool ok = !start.All.Contains("Error") && !start.All.Contains("Exception");
+                SetStatus(ok ? "已重启 " + pkg : "重启失败");
+            });
+        }
+
+        private async void GrantInstall_Click(object sender, RoutedEventArgs e)
+        {
+            await Guard(async () =>
+            {
+                string serial;
+                if (!RequireSerial(out serial))
+                {
+                    return;
+                }
+
+                string pkg = PackageBox.Text.Trim();
+                if (pkg.Length == 0)
+                {
+                    Append("[提示] 请填写包名。");
+                    return;
+                }
+
+                var checkArgs = new[]
+                {
+                    "-s", serial, "exec-out", "appops", "get", pkg, "REQUEST_INSTALL_PACKAGES"
+                };
+                const string allowToken = "REQUEST_INSTALL_PACKAGES: allow";
+
+                SetStatus("检查授权状态");
+                Append("$ adb " + string.Join(" ", checkArgs));
+                var check = await Adb.RunTextAsync(_adbPath, checkArgs);
+                if (!string.IsNullOrEmpty(check.All))
+                {
+                    Append(check.All);
+                }
+
+                string state = check.All ?? "";
+                if (state.IndexOf("No such package", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    state.IndexOf("Unknown package", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    Append("[错误] 设备上未找到该包名，请确认包名正确。");
+                    SetStatus("授权失败");
+                    return;
+                }
+
+                if (state.IndexOf(allowToken, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    Append("[提示] " + pkg + " 已拥有 REQUEST_INSTALL_PACKAGES 权限，无需重复授权。");
+                    SetStatus("已授权");
+                    return;
+                }
+
+                var args = new[]
+                {
+                    "-s", serial, "exec-out", "appops", "set", pkg, "REQUEST_INSTALL_PACKAGES", "allow"
+                };
+
+                SetStatus("授权中");
+                Append("$ adb " + string.Join(" ", args));
+                var r = await Adb.RunTextAsync(_adbPath, args);
+                if (!string.IsNullOrEmpty(r.All))
+                {
+                    Append(r.All);
+                }
+
+                bool ok = r.ExitCode == 0 &&
+                          r.All.IndexOf("Error", StringComparison.OrdinalIgnoreCase) < 0;
+                if (!ok)
+                {
+                    SetStatus("授权失败");
+                    return;
+                }
+
+                var verify = await Adb.RunTextAsync(_adbPath, checkArgs);
+                bool verified = verify.All.IndexOf(allowToken, StringComparison.OrdinalIgnoreCase) >= 0;
+                if (verified)
+                {
+                    Append("[成功] " + pkg + " 已获得 REQUEST_INSTALL_PACKAGES 权限。");
+                }
+                else
+                {
+                    Append("[警告] 授权命令已执行，但复核未确认状态，请手动检查。");
+                }
+
+                SetStatus(verified ? "已授权" : "授权待确认");
             });
         }
 
