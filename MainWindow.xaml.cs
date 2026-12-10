@@ -261,10 +261,11 @@ namespace UosAdb
             var buttons = new Button[]
             {
                 BtnInfo, BtnTcpip, BtnInstall, BtnUninstall, BtnLaunch, BtnStop, BtnClearData,
-                BtnAppInfo, BtnExport, BtnRestartApp, BtnGrantInstall, BtnPush, BtnPull, BtnShot, BtnRecord,
+                BtnAppInfo, BtnExport, BtnRestartApp, BtnGrantInstall, BtnGrantAll, BtnPush, BtnPull, BtnShot,
+                BtnRecord,
                 BtnRunShell,
                 BtnKeyHome, BtnKeyBack, BtnKeyRecent, BtnKeyPower, BtnKeyVolUp, BtnKeyVolDown,
-                BtnReboot, BtnShutdown, BtnLogcat
+                BtnReboot, BtnShutdown, BtnLogcat, BtnLogcat500, BtnLogcat1000
             };
             foreach (var b in buttons)
                 if (b != null)
@@ -572,6 +573,34 @@ namespace UosAdb
             if (e.Key == Key.Enter) Connect_Click(sender, e);
         }
 
+        private void AddressExpand_Click(object sender, RoutedEventArgs e)
+        {
+            AddressLargeBox.Text = AddressBox.Text;
+            AddressPopup.IsOpen = true;
+            AddressLargeBox.Focus();
+            AddressLargeBox.CaretIndex = AddressLargeBox.Text.Length;
+        }
+
+        private void AddressExpandOk_Click(object sender, RoutedEventArgs e)
+        {
+            string first = AddressLargeBox.Text
+                .Split('\n')
+                .Select(l => l.Trim())
+                .FirstOrDefault(l => l.Length > 0);
+
+            if (!string.IsNullOrEmpty(first))
+            {
+                AddressBox.Text = first;
+            }
+
+            AddressPopup.IsOpen = false;
+        }
+
+        private void AddressExpandCancel_Click(object sender, RoutedEventArgs e)
+        {
+            AddressPopup.IsOpen = false;
+        }
+
         private void Recent_Click(object sender, RoutedEventArgs e)
         {
             var list = _config.RecentAddresses;
@@ -735,6 +764,20 @@ namespace UosAdb
                 Append(r.All);
 
                 bool ok = r.All.IndexOf("Success", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (ok && PackageBox.Text.Trim().Length == 0)
+                {
+                    string detected = ApkPackageReader.TryReadPackage(apk);
+                    if (!string.IsNullOrEmpty(detected))
+                    {
+                        PackageBox.Text = detected;
+                        Append("[信息] 已从 APK 识别包名：" + detected);
+                    }
+                    else
+                    {
+                        Append("[提示] 未能从 APK 识别包名，请手动填写。");
+                    }
+                }
+
                 SetStatus(ok ? "安装成功" : "安装失败");
             });
         }
@@ -782,16 +825,34 @@ namespace UosAdb
 
                 SetStatus("读取应用列表");
                 var r = await Adb.RunTextAsync(_adbPath, args);
-                var lines = r.All.Split('\n')
+                var packages = r.All.Split('\n')
                     .Select(l => l.Trim())
                     .Where(l => l.Length > 0)
+                    .Select(l => l.StartsWith("package:", StringComparison.OrdinalIgnoreCase)
+                        ? l.Substring(8).Trim()
+                        : l)
+                    .Where(l => l.Length > 0)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(l => l, StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
+                PackageList.ItemsSource = packages;
+                PackageListHost.Visibility = packages.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
                 Append("$ adb " + string.Join(" ", args));
-                Append(string.Join(Environment.NewLine, lines.ToArray()));
-                SetStatus((all ? "全部应用 " : "第三方应用 ") + lines.Count + " 个");
+                Append("共 " + packages.Count + " 个应用，点击列表项填入包名。");
+                SetStatus((all ? "全部应用 " : "第三方应用 ") + packages.Count + " 个");
             });
+        }
+
+        private void PackageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            string pkg = PackageList.SelectedItem as string;
+            if (!string.IsNullOrEmpty(pkg))
+            {
+                PackageBox.Text = pkg;
+                SetStatus("已选择 " + pkg);
+            }
         }
 
         private async void Launch_Click(object sender, RoutedEventArgs e)
@@ -1097,6 +1158,97 @@ namespace UosAdb
             });
         }
 
+        private async void GrantAll_Click(object sender, RoutedEventArgs e)
+        {
+            await Guard(async () =>
+            {
+                string serial;
+                if (!RequireSerial(out serial))
+                {
+                    return;
+                }
+
+                string pkg = PackageBox.Text.Trim();
+                if (pkg.Length == 0)
+                {
+                    Append("[提示] 请填写包名。");
+                    return;
+                }
+
+                SetStatus("读取权限列表");
+                var dumpArgs = new[] { "-s", serial, "exec-out", "dumpsys", "package", pkg };
+                Append("$ adb " + string.Join(" ", dumpArgs));
+                var dump = await Adb.RunTextAsync(_adbPath, dumpArgs);
+                if (dump.ExitCode != 0 ||
+                    dump.All.IndexOf("No such package", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    dump.All.IndexOf(pkg, StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    Append("[错误] 未找到该包：" + pkg + "，请确认已安装。");
+                    SetStatus("授权失败");
+                    return;
+                }
+
+                var perms = new List<string>();
+                bool inRuntime = false;
+                foreach (string raw in dump.All.Split('\n'))
+                {
+                    string line = raw.TrimEnd('\r');
+                    string t = line.Trim();
+                    if (t.IndexOf("runtime permissions:", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        inRuntime = true;
+                        continue;
+                    }
+
+                    if (!inRuntime || t.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    if (!char.IsWhiteSpace(line[0]))
+                    {
+                        break;
+                    }
+
+                    var m = Regex.Match(t, @"^([A-Za-z0-9_.]+):\s*granted=");
+                    if (m.Success && !perms.Contains(m.Groups[1].Value))
+                    {
+                        perms.Add(m.Groups[1].Value);
+                    }
+                }
+
+                if (perms.Count == 0)
+                {
+                    Append("[提示] 未发现需要授予的运行时权限。" +
+                           "特殊权限（如 REQUEST_INSTALL_PACKAGES）请使用「首次安装授权」。");
+                    SetStatus("无需授权");
+                    return;
+                }
+
+                Append("[信息] 待授予运行时权限 " + perms.Count + " 项。");
+                int granted = 0;
+                foreach (string perm in perms)
+                {
+                    var args = new[] { "-s", serial, "exec-out", "pm", "grant", pkg, perm };
+                    var r = await Adb.RunTextAsync(_adbPath, args);
+                    bool ok = r.ExitCode == 0 &&
+                              r.All.IndexOf("Error", StringComparison.OrdinalIgnoreCase) < 0;
+                    if (ok)
+                    {
+                        granted++;
+                    }
+                    else
+                    {
+                        Append("[跳过] " + perm + "：" + r.All);
+                    }
+                }
+
+                Append("[结果] 运行时权限已授予 " + granted + " / " + perms.Count + "。" +
+                       "特殊权限（如 REQUEST_INSTALL_PACKAGES）请使用「首次安装授权」。");
+                SetStatus("已授权 " + granted + "/" + perms.Count);
+            });
+        }
+
         // ---------------- 文件 ----------------
 
         private void BrowsePush_Click(object sender, RoutedEventArgs e)
@@ -1377,10 +1529,21 @@ namespace UosAdb
                 string serial;
                 if (!RequireSerial(out serial)) return;
 
+                int lines = 200;
+                var btn = sender as Button;
+                if (btn != null && btn.Tag != null)
+                {
+                    int parsed;
+                    if (int.TryParse(btn.Tag.ToString(), out parsed) && parsed > 0)
+                    {
+                        lines = parsed;
+                    }
+                }
+
                 SetStatus("读取日志");
                 var r = await Adb.RunTextAsync(_adbPath,
-                    new[] { "-s", serial, "exec-out", "logcat", "-d", "-t", "200" });
-                Append("$ adb exec-out logcat -d -t 200");
+                    new[] { "-s", serial, "exec-out", "logcat", "-d", "-t", lines.ToString() });
+                Append("$ adb exec-out logcat -d -t " + lines);
                 Append(string.IsNullOrEmpty(r.All) ? "（无日志输出）" : r.All);
                 SetStatus("日志已读取");
             });

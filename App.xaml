@@ -194,7 +194,6 @@
                 <Setter Property="BorderBrush" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CaretBrush" Value="{StaticResource PrimaryBrush}" />
-                <Setter Property="SelectionBrush" Value="{StaticResource PrimarySoftBrush}" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="Template">
                     <Setter.Value>
@@ -422,7 +421,6 @@
                 <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
                 <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
                 <Setter Property="CaretBrush" Value="{StaticResource PrimaryBrush}" />
-                <Setter Property="SelectionBrush" Value="{StaticResource PrimarySoftBrush}" />
             </Style>
 
             <!-- ============================================================

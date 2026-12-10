@@ -231,6 +231,7 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="设备地址" Style="{StaticResource FieldLabel}" />
                                 <TextBox x:Name="AddressBox" Grid.Column="1" Style="{StaticResource TextInput}"
@@ -241,7 +242,30 @@
                                         Click="Recent_Click" Margin="8,0,0,0" />
                                 <Button Grid.Column="4" Content="断开" Style="{StaticResource DefaultButton}"
                                         Click="Disconnect_Click" Margin="8,0,0,0" />
+                                <Button Grid.Column="5" Content="展开" Style="{StaticResource DefaultButton}"
+                                        Click="AddressExpand_Click" Margin="8,0,0,0" />
                             </Grid>
+
+                            <Popup x:Name="AddressPopup" PlacementTarget="{Binding ElementName=AddressBox}"
+                                   Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                                   PopupAnimation="Fade" VerticalOffset="4">
+                                <Border Background="#FFFFFF" CornerRadius="12" Width="460" Margin="14"
+                                        Padding="14" Effect="{StaticResource PopupShadow}">
+                                    <StackPanel>
+                                        <TextBlock Text="设备地址（可粘贴多行，连接时取第一个非空行）"
+                                                   Style="{StaticResource Hint}" />
+                                        <TextBox x:Name="AddressLargeBox" Style="{StaticResource TextArea}"
+                                                 Height="120" Margin="0,10,0,0" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                    Margin="0,10,0,0">
+                                            <Button Content="取消" Style="{StaticResource DefaultButton}"
+                                                    Click="AddressExpandCancel_Click" />
+                                            <Button Content="确定" Style="{StaticResource PrimaryButton}"
+                                                    Click="AddressExpandOk_Click" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
 
                             <Grid Margin="0,20,0,0">
                                 <TextBlock Text="已连接设备" Style="{StaticResource SectionTitle}" Margin="0,0,0,0"
@@ -291,6 +315,14 @@
                                         Click="ListPackages_Click" Margin="12,0,0,0" />
                             </Grid>
 
+                            <Border x:Name="PackageListHost" Background="#F8FAFC" CornerRadius="10"
+                                    Margin="0,10,0,0" Padding="6" MaxHeight="150" Visibility="Collapsed">
+                                <ListBox x:Name="PackageList" Background="Transparent" BorderThickness="0"
+                                         ItemContainerStyle="{StaticResource PillItem}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         SelectionChanged="PackageList_SelectionChanged" />
+                            </Border>
+
                             <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                                 <CheckBox x:Name="ChkDowngrade" Content="允许降级 (-d)" Style="{StaticResource Check}" />
                                 <CheckBox x:Name="ChkGrant" Content="授予全部权限 (-g)" Style="{StaticResource Check}"
@@ -301,27 +333,40 @@
                                           Margin="20,0,0,0" />
                             </StackPanel>
 
-                            <WrapPanel Margin="0,18,0,0">
-                                <Button x:Name="BtnInstall" Content="安装 APK" Style="{StaticResource PrimaryButton}"
-                                        Click="Install_Click" Margin="0,0,8,8" />
-                                <Button x:Name="BtnUninstall" Content="卸载" Style="{StaticResource DefaultButton}"
-                                        Click="Uninstall_Click" Margin="0,0,8,8" />
-                                <Button x:Name="BtnLaunch" Content="打开应用" Style="{StaticResource DefaultButton}"
-                                        Click="Launch_Click" Margin="0,0,8,8" />
-                                <Button x:Name="BtnStop" Content="退出应用" Style="{StaticResource DefaultButton}"
-                                        Click="Stop_Click" Margin="0,0,8,8" />
-                                <Button x:Name="BtnClearData" Content="清除数据" Style="{StaticResource DefaultButton}"
-                                        Click="ClearData_Click" Margin="0,0,8,8" />
-                                <Button x:Name="BtnAppInfo" Content="应用详情" Style="{StaticResource DefaultButton}"
-                                        Click="AppInfo_Click" Margin="0,0,8,8" />
-                                <Button x:Name="BtnExport" Content="导出 APK" Style="{StaticResource DefaultButton}"
-                                        Click="Export_Click" Margin="0,0,8,8" />
-                                <Button x:Name="BtnRestartApp" Content="重启应用" Style="{StaticResource DefaultButton}"
-                                        Click="RestartApp_Click" Margin="0,0,8,8" />
-                                <Button x:Name="BtnGrantInstall" Content="首次安装授权"
-                                        Style="{StaticResource DefaultButton}"
-                                        Click="GrantInstall_Click" Margin="0,0,8,8" />
-                            </WrapPanel>
+                            <StackPanel Margin="0,18,0,0">
+                                <!-- 应用操作 -->
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button x:Name="BtnInstall" Content="安装 APK" Style="{StaticResource PrimaryButton}"
+                                            Click="Install_Click" Margin="0,0,8,0" />
+                                    <Button x:Name="BtnUninstall" Content="卸载" Style="{StaticResource DefaultButton}"
+                                            Click="Uninstall_Click" Margin="0,0,8,0" />
+                                    <Button x:Name="BtnLaunch" Content="打开应用" Style="{StaticResource DefaultButton}"
+                                            Click="Launch_Click" Margin="0,0,8,0" />
+                                    <Button x:Name="BtnRestartApp" Content="重启应用"
+                                            Style="{StaticResource DefaultButton}"
+                                            Click="RestartApp_Click" Margin="0,0,8,0" />
+                                    <Button x:Name="BtnStop" Content="退出应用" Style="{StaticResource DefaultButton}"
+                                            Click="Stop_Click" Margin="0,0,8,0" />
+                                </WrapPanel>
+
+                                <!-- 数据与权限 -->
+                                <WrapPanel>
+                                    <Button x:Name="BtnClearData" Content="清除数据" Style="{StaticResource DefaultButton}"
+                                            Click="ClearData_Click" Margin="0,0,8,0" />
+                                    <Button x:Name="BtnAppInfo" Content="应用详情" Style="{StaticResource DefaultButton}"
+                                            Click="AppInfo_Click" Margin="0,0,8,0" />
+                                    <Button x:Name="BtnExport" Content="导出 APK" Style="{StaticResource DefaultButton}"
+                                            Click="Export_Click" Margin="0,0,8,0" />
+                                    <Border Width="1" Height="20" Background="{StaticResource DividerBrush}"
+                                            Margin="4,8,12,8" VerticalAlignment="Top" />
+                                    <Button x:Name="BtnGrantInstall" Content="首次安装授权"
+                                            Style="{StaticResource DefaultButton}"
+                                            Click="GrantInstall_Click" Margin="0,0,8,0" />
+                                    <Button x:Name="BtnGrantAll" Content="授予全部权限"
+                                            Style="{StaticResource DefaultButton}"
+                                            Click="GrantAll_Click" Margin="0,0,8,0" />
+                                </WrapPanel>
+                            </StackPanel>
                         </StackPanel>
 
                         <!-- ===================== 批量操作 ===================== -->
@@ -497,8 +542,14 @@
                                         Click="Reboot_Click" Margin="0,0,8,8" />
                                 <Button x:Name="BtnShutdown" Content="关机" Style="{StaticResource DefaultButton}"
                                         Click="Shutdown_Click" Margin="0,0,8,8" />
-                                <Button x:Name="BtnLogcat" Content="抓取日志 (200 行)"
-                                        Style="{StaticResource DefaultButton}"
+                                <Button x:Name="BtnLogcat" Content="日志 200 行"
+                                        Style="{StaticResource DefaultButton}" Tag="200"
+                                        Click="Logcat_Click" Margin="0,0,8,8" />
+                                <Button x:Name="BtnLogcat500" Content="日志 500 行"
+                                        Style="{StaticResource DefaultButton}" Tag="500"
+                                        Click="Logcat_Click" Margin="0,0,8,8" />
+                                <Button x:Name="BtnLogcat1000" Content="日志 1000 行"
+                                        Style="{StaticResource DefaultButton}" Tag="1000"
                                         Click="Logcat_Click" Margin="0,0,8,8" />
                             </WrapPanel>
                         </StackPanel>
