@@ -8,18 +8,20 @@ namespace UosAdb
     internal class AppConfig
     {
         public string AdbPath = "";
-        public string LastAddress = "192.168.0.100:5555";
-        public string LastPackage = "";
-        public string LastApk = "";
-        public string RemoteDir = "/data/local/tmp/";
         public bool AutoRefresh = true;
-        public List<string> RecentAddresses = new List<string>();
-
-        public string BatchTargets = "";
+        public bool BatchDisconnect = false;
+        public bool BatchGrantAll = false;
+        public bool BatchGrantInstall = false;
         public bool BatchInstall = true;
         public bool BatchRestart = true;
         public bool BatchRetry = false;
-        public bool BatchDisconnect = false;
+
+        public string BatchTargets = "";
+        public string LastAddress = "192.168.0.100:5555";
+        public string LastApk = "";
+        public string LastPackage = "";
+        public List<string> RecentAddresses = new List<string>();
+        public string RemoteDir = "/data/local/tmp/";
     }
 
     internal static class ConfigStore
@@ -33,7 +35,7 @@ namespace UosAdb
             {
                 if (_path != null) return _path;
 
-                string beside = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, FileName);
+                string beside = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, FileName);
                 try
                 {
                     if (File.Exists(beside))
@@ -41,8 +43,12 @@ namespace UosAdb
                         _path = beside;
                         return _path;
                     }
+
                     // 试写一次，确认程序目录可写（便携优先）
-                    using (File.Create(beside, 1, FileOptions.DeleteOnClose)) { }
+                    using (File.Create(beside, 1, FileOptions.DeleteOnClose))
+                    {
+                    }
+
                     _path = beside;
                     return _path;
                 }
@@ -51,10 +57,10 @@ namespace UosAdb
                     // 程序目录不可写（如 Program Files），退回用户配置目录
                 }
 
-                string dir = System.IO.Path.Combine(
+                string dir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "UosAdbTool");
                 Directory.CreateDirectory(dir);
-                _path = System.IO.Path.Combine(dir, "config.ini");
+                _path = Path.Combine(dir, "config.ini");
                 return _path;
             }
         }
@@ -92,16 +98,25 @@ namespace UosAdb
                         }
                     }
                     else if (key.Equals("batch_targets", StringComparison.OrdinalIgnoreCase)) cfg.BatchTargets = value;
-                    else if (key.Equals("batch_install", StringComparison.OrdinalIgnoreCase)) cfg.BatchInstall = value != "0";
-                    else if (key.Equals("batch_restart", StringComparison.OrdinalIgnoreCase)) cfg.BatchRestart = value != "0";
-                    else if (key.Equals("batch_retry", StringComparison.OrdinalIgnoreCase)) cfg.BatchRetry = value != "0";
-                    else if (key.Equals("batch_disconnect", StringComparison.OrdinalIgnoreCase)) cfg.BatchDisconnect = value != "0";
+                    else if (key.Equals("batch_install", StringComparison.OrdinalIgnoreCase))
+                        cfg.BatchInstall = value != "0";
+                    else if (key.Equals("batch_restart", StringComparison.OrdinalIgnoreCase))
+                        cfg.BatchRestart = value != "0";
+                    else if (key.Equals("batch_grant_install", StringComparison.OrdinalIgnoreCase))
+                        cfg.BatchGrantInstall = value != "0";
+                    else if (key.Equals("batch_grant_all", StringComparison.OrdinalIgnoreCase))
+                        cfg.BatchGrantAll = value != "0";
+                    else if (key.Equals("batch_retry", StringComparison.OrdinalIgnoreCase))
+                        cfg.BatchRetry = value != "0";
+                    else if (key.Equals("batch_disconnect", StringComparison.OrdinalIgnoreCase))
+                        cfg.BatchDisconnect = value != "0";
                 }
             }
             catch
             {
                 // 配置损坏时按默认值启动
             }
+
             return cfg;
         }
 
@@ -120,6 +135,8 @@ namespace UosAdb
                 "batch_targets=" + (cfg.BatchTargets ?? ""),
                 "batch_install=" + (cfg.BatchInstall ? "1" : "0"),
                 "batch_restart=" + (cfg.BatchRestart ? "1" : "0"),
+                "batch_grant_install=" + (cfg.BatchGrantInstall ? "1" : "0"),
+                "batch_grant_all=" + (cfg.BatchGrantAll ? "1" : "0"),
                 "batch_retry=" + (cfg.BatchRetry ? "1" : "0"),
                 "batch_disconnect=" + (cfg.BatchDisconnect ? "1" : "0")
             };

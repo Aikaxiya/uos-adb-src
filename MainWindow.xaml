@@ -415,16 +415,20 @@
                                            VerticalAlignment="Center" Margin="12,0,0,0" />
                             </Grid>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <WrapPanel Margin="0,14,0,0">
                                 <CheckBox x:Name="BatchChkInstall" Content="安装 APK" Style="{StaticResource Check}"
-                                          IsChecked="True" />
+                                          IsChecked="True" Margin="0,0,20,8" />
                                 <CheckBox x:Name="BatchChkRestart" Content="安装后重启应用"
-                                          Style="{StaticResource Check}" IsChecked="True" Margin="20,0,0,0" />
+                                          Style="{StaticResource Check}" IsChecked="True" Margin="0,0,20,8" />
+                                <CheckBox x:Name="BatchChkGrantInstall" Content="首次安装授权"
+                                          Style="{StaticResource Check}" Margin="0,0,20,8" />
+                                <CheckBox x:Name="BatchChkGrantAll" Content="授予全部权限"
+                                          Style="{StaticResource Check}" Margin="0,0,20,8" />
                                 <CheckBox x:Name="BatchChkRetry" Content="失败重试 1 次"
-                                          Style="{StaticResource Check}" Margin="20,0,0,0" />
+                                          Style="{StaticResource Check}" Margin="0,0,20,8" />
                                 <CheckBox x:Name="BatchChkDisconnect" Content="完成后断开"
-                                          Style="{StaticResource Check}" Margin="20,0,0,0" />
-                            </StackPanel>
+                                          Style="{StaticResource Check}" Margin="0,0,20,8" />
+                            </WrapPanel>
 
                             <Grid Margin="0,16,0,0">
                                 <Grid.ColumnDefinitions>
@@ -551,6 +555,9 @@
                                 <Button x:Name="BtnLogcat1000" Content="日志 1000 行"
                                         Style="{StaticResource DefaultButton}" Tag="1000"
                                         Click="Logcat_Click" Margin="0,0,8,8" />
+                                <Button x:Name="BtnLogTool" Content="日志工具"
+                                        Style="{StaticResource DefaultButton}"
+                                        Click="LogTool_Click" Margin="0,0,8,8" />
                             </WrapPanel>
                         </StackPanel>
 

@@ -72,6 +72,8 @@ namespace UosAdb
             BatchIpBox.Text = (_config.BatchTargets ?? "").Replace("|", Environment.NewLine);
             BatchChkInstall.IsChecked = _config.BatchInstall;
             BatchChkRestart.IsChecked = _config.BatchRestart;
+            BatchChkGrantInstall.IsChecked = _config.BatchGrantInstall;
+            BatchChkGrantAll.IsChecked = _config.BatchGrantAll;
             BatchChkRetry.IsChecked = _config.BatchRetry;
             BatchChkDisconnect.IsChecked = _config.BatchDisconnect;
 
@@ -132,6 +134,8 @@ namespace UosAdb
                 _config.BatchTargets = string.Join("|", ParseTargets(BatchIpBox.Text).ToArray());
                 _config.BatchInstall = BatchChkInstall.IsChecked == true;
                 _config.BatchRestart = BatchChkRestart.IsChecked == true;
+                _config.BatchGrantInstall = BatchChkGrantInstall.IsChecked == true;
+                _config.BatchGrantAll = BatchChkGrantAll.IsChecked == true;
                 _config.BatchRetry = BatchChkRetry.IsChecked == true;
                 _config.BatchDisconnect = BatchChkDisconnect.IsChecked == true;
                 ConfigStore.Save(_config);
@@ -265,7 +269,7 @@ namespace UosAdb
                 BtnRecord,
                 BtnRunShell,
                 BtnKeyHome, BtnKeyBack, BtnKeyRecent, BtnKeyPower, BtnKeyVolUp, BtnKeyVolDown,
-                BtnReboot, BtnShutdown, BtnLogcat, BtnLogcat500, BtnLogcat1000
+                BtnReboot, BtnShutdown, BtnLogcat, BtnLogcat500, BtnLogcat1000, BtnLogTool
             };
             foreach (var b in buttons)
                 if (b != null)
@@ -1549,6 +1553,21 @@ namespace UosAdb
             });
         }
 
+        private void LogTool_Click(object sender, RoutedEventArgs e)
+        {
+            string serial;
+            if (!RequireSerial(out serial))
+            {
+                return;
+            }
+
+            var win = new LogWindow(_adbPath, serial)
+            {
+                Owner = this
+            };
+            win.ShowDialog();
+        }
+
         // ---------------- 设置 ----------------
 
         private void BrowseAdb_Click(object sender, RoutedEventArgs e)
@@ -1766,11 +1785,22 @@ namespace UosAdb
 
             bool doInstall = BatchChkInstall.IsChecked == true;
             bool doRestart = BatchChkRestart.IsChecked == true;
+            bool doGrantInstall = BatchChkGrantInstall.IsChecked == true;
+            bool doGrantAll = BatchChkGrantAll.IsChecked == true;
             bool doRetry = BatchChkRetry.IsChecked == true;
             bool doDisconnect = BatchChkDisconnect.IsChecked == true;
 
             string apk = BatchApkBox.Text.Trim().Trim('"');
             string pkg = BatchPackageBox.Text.Trim();
+
+            if ((doGrantInstall || doGrantAll) && pkg.Length == 0 && doInstall && File.Exists(apk))
+            {
+                pkg = ApkPackageReader.TryReadPackage(apk) ?? "";
+                if (pkg.Length > 0)
+                {
+                    BatchPackageBox.Text = pkg;
+                }
+            }
 
             if (doInstall && (apk.Length == 0 || !File.Exists(apk)))
             {
@@ -1779,9 +1809,9 @@ namespace UosAdb
                 return;
             }
 
-            if (doRestart && pkg.Length == 0)
+            if ((doRestart || doGrantInstall || doGrantAll) && pkg.Length == 0)
             {
-                Append("[提示] 勾选「安装后重启应用」时必须填写包名。");
+                Append("[提示] 勾选「安装后重启应用」或授权选项时必须填写包名。");
                 BatchPackageBox.Focus();
                 return;
             }
@@ -1802,7 +1832,9 @@ namespace UosAdb
             Append("");
             Append("=== 批量操作开始：共 " + targets.Count + " 台"
                    + (doInstall ? "，安装 " + Path.GetFileName(apk) : "")
-                   + (doRestart ? "，重启 " + pkg : "") + " ===");
+                   + (doRestart ? "，重启 " + pkg : "")
+                   + (doGrantInstall ? "，首次安装授权" : "")
+                   + (doGrantAll ? "，授予全部权限" : "") + " ===");
 
             int ok = 0, fail = 0, skipped = 0;
             try
@@ -1820,7 +1852,8 @@ namespace UosAdb
                     BatchSummary.Text = "正在处理 " + (i + 1) + "/" + _batchItems.Count + "：" + item.Address;
                     SetStatus("批量 " + (i + 1) + "/" + _batchItems.Count);
 
-                    bool success = await RunBatchItemAsync(item, apk, pkg, doInstall, doRestart, doRetry, doDisconnect);
+                    bool success = await RunBatchItemAsync(item, apk, pkg,
+                        doInstall, doRestart, doGrantInstall, doGrantAll, doRetry, doDisconnect);
                     if (success) ok++;
                     else fail++;
 
@@ -1848,7 +1881,8 @@ namespace UosAdb
         }
 
         private async Task<bool> RunBatchItemAsync(BatchItem item, string apk, string pkg,
-            bool doInstall, bool doRestart, bool doRetry, bool doDisconnect)
+            bool doInstall, bool doRestart, bool doGrantInstall, bool doGrantAll,
+            bool doRetry, bool doDisconnect)
         {
             int attempts = doRetry ? 2 : 1;
             string lastError = "未知错误";
@@ -1877,6 +1911,24 @@ namespace UosAdb
                             lastError = FirstLine(ins.All, "安装失败");
                             continue;
                         }
+                    }
+
+                    if (doGrantInstall)
+                    {
+                        SetBatch(item, "授权中", TextMuted, "首次安装授权");
+                        bool granted = await BatchGrantInstallAsync(item.Address, pkg);
+                        if (!granted)
+                        {
+                            lastError = "首次安装授权失败";
+                            continue;
+                        }
+                    }
+
+                    if (doGrantAll)
+                    {
+                        SetBatch(item, "授权中", TextMuted, "授予全部权限");
+                        string detail = await BatchGrantAllAsync(item.Address, pkg);
+                        Append("[批量] " + item.Address + " → " + detail);
                     }
 
                     if (doRestart)
@@ -1910,7 +1962,18 @@ namespace UosAdb
                         }
                     }
 
-                    SetBatch(item, "完成", GreenBrush, doInstall ? ("已安装" + (doRestart ? "并重启" : "")) : "已完成");
+                    string doneDetail = doInstall ? "已安装" : "已完成";
+                    if (doRestart)
+                    {
+                        doneDetail += "并重启";
+                    }
+
+                    if (doGrantInstall || doGrantAll)
+                    {
+                        doneDetail += "并授权";
+                    }
+
+                    SetBatch(item, "完成", GreenBrush, doneDetail);
                     Append("[批量] " + item.Address + " → 完成");
                     if (doDisconnect)
                         await Adb.RunTextAsync(_adbPath, new[] { "disconnect", item.Address });
@@ -1936,6 +1999,90 @@ namespace UosAdb
             }
 
             return false;
+        }
+
+        private async Task<bool> BatchGrantInstallAsync(string serial, string pkg)
+        {
+            var checkArgs = new[]
+            {
+                "-s", serial, "exec-out", "appops", "get", pkg, "REQUEST_INSTALL_PACKAGES"
+            };
+            var check = await Adb.RunTextAsync(_adbPath, checkArgs);
+            string state = check.All ?? "";
+
+            if (state.IndexOf("No such package", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                state.IndexOf("Unknown package", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return false;
+            }
+
+            if (state.IndexOf("REQUEST_INSTALL_PACKAGES: allow", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
+            var r = await Adb.RunTextAsync(_adbPath,
+                new[] { "-s", serial, "exec-out", "appops", "set", pkg, "REQUEST_INSTALL_PACKAGES", "allow" });
+            return r.ExitCode == 0 &&
+                   r.All.IndexOf("Error", StringComparison.OrdinalIgnoreCase) < 0;
+        }
+
+        private async Task<string> BatchGrantAllAsync(string serial, string pkg)
+        {
+            var dump = await Adb.RunTextAsync(_adbPath,
+                new[] { "-s", serial, "exec-out", "dumpsys", "package", pkg });
+            if (dump.ExitCode != 0 || dump.All.Length == 0)
+            {
+                return "授予全部权限失败：无法读取权限列表";
+            }
+
+            var perms = new List<string>();
+            bool inRuntime = false;
+            foreach (string raw in dump.All.Split('\n'))
+            {
+                string line = raw.TrimEnd('\r');
+                string t = line.Trim();
+                if (t.IndexOf("runtime permissions:", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    inRuntime = true;
+                    continue;
+                }
+
+                if (!inRuntime || t.Length == 0)
+                {
+                    continue;
+                }
+
+                if (!char.IsWhiteSpace(line[0]))
+                {
+                    break;
+                }
+
+                var m = Regex.Match(t, @"^([A-Za-z0-9_.]+):\s*granted=");
+                if (m.Success && !perms.Contains(m.Groups[1].Value))
+                {
+                    perms.Add(m.Groups[1].Value);
+                }
+            }
+
+            if (perms.Count == 0)
+            {
+                return "授予全部权限：无运行时权限";
+            }
+
+            int granted = 0;
+            foreach (string perm in perms)
+            {
+                var r = await Adb.RunTextAsync(_adbPath,
+                    new[] { "-s", serial, "exec-out", "pm", "grant", pkg, perm });
+                if (r.ExitCode == 0 &&
+                    r.All.IndexOf("Error", StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    granted++;
+                }
+            }
+
+            return "授予全部权限：" + granted + "/" + perms.Count;
         }
 
         private static void SetBatch(BatchItem item, string status, Brush brush, string detail)
