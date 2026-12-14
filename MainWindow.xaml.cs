@@ -50,6 +50,7 @@ namespace UosAdb
         private bool _batchRunning;
         private bool _busy;
         private AppConfig _config;
+        private LogWindow _logWindow;
         private DispatcherTimer _pollTimer;
         private bool _ready;
         private bool _syncing;
@@ -1561,11 +1562,29 @@ namespace UosAdb
                 return;
             }
 
-            var win = new LogWindow(_adbPath, serial)
+            if (_logWindow != null && _logWindow.IsVisible)
             {
-                Owner = this
+                if (_logWindow.Serial == serial)
+                {
+                    if (_logWindow.WindowState == WindowState.Minimized)
+                    {
+                        _logWindow.WindowState = WindowState.Normal;
+                    }
+
+                    _logWindow.Activate();
+                    return;
+                }
+
+                _logWindow.Close();
+            }
+
+            _logWindow = new LogWindow(_adbPath, serial)
+            {
+                Owner = this,
+                ShowInTaskbar = true
             };
-            win.ShowDialog();
+            _logWindow.Closed += (s, args) => { _logWindow = null; };
+            _logWindow.Show();
         }
 
         // ---------------- 设置 ----------------

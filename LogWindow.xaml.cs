@@ -25,6 +25,11 @@ namespace UosAdb
             _serial = serial;
         }
 
+        public string Serial
+        {
+            get { return _serial; }
+        }
+
         private async void Fetch_Click(object sender, RoutedEventArgs e)
         {
             var args = new List<string> { "-s", _serial, "exec-out", "logcat", "-d", "-v", "threadtime" };
